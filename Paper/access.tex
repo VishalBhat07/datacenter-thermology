@@ -58,7 +58,7 @@ Computational fluid dynamics, data centers, rack placement, reduced-order therma
 \maketitle
 
 \section{Introduction}
-\PARstart{C}{ooling} conditions can change which rack placement is preferable. A slot with a low inlet temperature when all cooling units operate may receive warmer air after one unit stops removing heat. Comparing placements under both conditions helps separate a choice optimized for normal operation from one that is less sensitive to a cooling outage.
+\PARstart{C}{ooling} conditions can change which rack placement is preferable. Reviews of data-center cooling distinguish the delivery of air to rack inlets from the removal of heat by the cooling plant \cite{airreview,coolreview}. A slot with a low inlet temperature when all cooling units operate may receive warmer air after one unit stops removing heat. Comparing placements under both conditions helps separate a choice optimized for normal operation from one that is less sensitive to a cooling outage.
 
 ThermoWatch evaluates this trade-off in a 32-rack data hall. It first uses a two-dimensional (2D) transient model to screen every possible location of one peak-load rack. It then uses three-dimensional (3D) CFD to test a smaller set of placements under matched operating conditions. The research question is whether the fast model preserves the CFD ranking of the shortlisted placements, especially in outage cases. The comparison does not assume that CFD is physical ground truth or that the best shortlisted placement is globally optimal.
 
@@ -66,14 +66,14 @@ The benchmark separates three questions that are easily conflated: which outage 
 
 \section{Related Work}
 \subsection{Thermal-Aware Placement}
-Banerjee \emph{et al.} combined cooling awareness and thermal awareness in workload placement for high-performance computing data centers \cite{banerjee2011}. The placement decision studied here is narrower: the hall geometry and installed cooling capacity remain fixed, and the position of a single sustained peak load changes. The objective is the worst sampled rack-inlet temperature across several cooling states rather than the temperature under full cooling alone.
+Banerjee \emph{et al.} combined cooling awareness and thermal awareness in workload placement for high-performance computing data centers \cite{banerjee2011}. Related studies examine hotspot-aware scheduling and server placement, joint scheduling and cooling control, and workload and cooling management based on energy and exergy \cite{jamal2022,jobscheduling,exergy}. Failure-model-based workload distribution addresses the relationship between workload allocation and reliability \cite{failureplacement}. Baxi \emph{et al.} instead consider physical rack assignments under capacity and electrical failover constraints, while TAPAS reroutes inference workloads in response to disturbances that include an air-handler failure \cite{baxi2026,tapas2025}. Here the hall geometry and installed capacity remain fixed. We choose a single slot for a sustained peak load before an outage and evaluate the worst sampled rack-inlet temperature across cooling states.
 
 Schmidt and Cruz used CFD to examine inlet temperatures when high-power racks occupy different locations in a raised-floor hall, varying perforated-tile airflow as part of the study \cite{schmidt2002}. Han \emph{et al.} used a surrogate to select workload allocations and checked those allocations against fast fluid dynamics at steady state \cite{han2019}. These studies establish precedents both for moving a high load among candidate locations and for checking selected placements with a flow model. Here the comparison concerns a room-wide transient maximum across retained-flow coil outages.
 
 \subsection{Cooling-Failure Transients and Model Comparison}
-Erden \emph{et al.} modeled air-handler failures, chilled-water interruptions, and server shutdown with a hybrid lumped-capacitance and CFD approach, and compared model predictions with measurements from a three-rack test cell \cite{erden2014}. Athavale \emph{et al.} used CFD to study passive and active supply tiles and examined both steady and transient cooling-failure conditions \cite{athavale2018}. Zhang \emph{et al.} describe an on-demand cooling design that considers nonuniform power, transient load, and CRAC failure \cite{zhang2015}; the abstract leaves open how placement was varied across failures. The distinction between fan loss and loss of heat extraction matters here because continued fan flow preserves a recirculation path during the imposed fault.
+Erden \emph{et al.} modeled air-handler failures, chilled-water interruptions, and server shutdown with a hybrid lumped-capacitance and CFD approach, and compared model predictions with measurements from a three-rack test cell \cite{erden2014}. Complementary work characterizes the air handler during a chilled-water interruption and uses calibrated CRAC and server fan curves in transient CFD \cite{erden2015,alkh2013}. Experimental studies examine chiller-loss response and the interaction between IT equipment and facility cooling; other studies evaluate thermal performance under fault conditions or compare perimeter and row-based cooling in transient operation \cite{tradat2018,alissa2016,fault2019,perimeter2015}. Athavale \emph{et al.} examined steady and transient failure conditions with passive and active supply tiles \cite{athavale2018}. Zhang \emph{et al.} describe an on-demand cooling design that considers nonuniform power, transient load, and CRAC failure \cite{zhang2015}; the abstract leaves open how placement was varied across failures. Continued fan flow preserves a recirculation path during the coil fault imposed here.
 
-Han \emph{et al.} compared fast fluid dynamics, CFD, and measurements, then applied the fast model to screen plenum and tile designs \cite{han2021}. ThermoWatch prescribes rack airflow and assigns each rack to a cooling loop; it does not solve for velocity. Its contribution is a matched benchmark that evaluates whether a simplified thermal model preserves the decision under coil-only failures. There is no measured reference in this study, so model disagreement is evidence about this benchmark and not a measure of physical accuracy.
+Han \emph{et al.} compared fast fluid dynamics, CFD, and measurements, then applied the fast model to screen plenum and tile designs \cite{han2021}. Other approaches include zonal airflow-network modeling for row-based cooling, integrated energy and thermal simulation, and calibration and reduction of models for data-center digital twins \cite{moaz2020,coolemall,twins2023}. Data-driven models have been used to predict rack-inlet temperatures or approximate 3D thermal fields \cite{ddpm,sarkar2026}. Li \emph{et al.} compare placement rankings from a CFD-trained surrogate and full CFD using the receiving cabinet's peak inlet temperature \cite{li2026}. ThermoWatch instead prescribes rack airflow without fitting to CFD and tests the room-wide inlet peak under retained-flow coil failures. This benchmark measures agreement between models; it has no physical reference measurements.
 
 \section{Methodology}
 
@@ -142,9 +142,9 @@ The two simulation branches in Fig.~\ref{fig:workflow} share the case inputs and
 \end{figure*}
 
 \subsection{OpenFOAM Reference Configuration}
-The CFD model is generated from the frozen hall and rack geometry. It encloses the hall to a height of 3.2~m and adds a 0.6~m underfloor plenum below the slab. The adjacent power room is excluded. The mesh uses a structured block decomposition with 37,862 cells and explicit rack and CRAC obstructions. The perforated supply tile passages connect the plenum and hall. The reference configuration applies a Darcy--Forchheimer source to those passages with an assumed dimensionless loss coefficient of 16 \cite{openfoamPorosity}.
+Studies of aisle containment and raised-floor height illustrate how air delivery depends on the room and plenum geometry. Tile-flow measurements, studies of floor-grid supply, and experiments on CFD input choices further motivate treating the geometry and airflow settings as explicit inputs \cite{containment,floorheight,tileflow,modularair,airdoe}. The CFD model is generated from the frozen hall and rack geometry. It encloses the hall to a height of 3.2~m and adds a 0.6~m underfloor plenum below the slab. The adjacent power room is excluded. The mesh uses a structured block decomposition with 37,862 cells and explicit rack and CRAC obstructions. The perforated supply tile passages connect the plenum and hall. The reference configuration applies a Darcy--Forchheimer source to those passages with an assumed dimensionless loss coefficient of 16 \cite{openfoamPorosity}.
 
-OpenFOAM v2312 runs a transient buoyant compressible-flow solution with \emph{buoyantPimpleFoam} \cite{openfoamSolver}. The configuration uses standard $k$--$\epsilon$ turbulence, 5\% inlet turbulence intensity, a 0.05~m inlet length scale, and an adjustable time step with a target maximum Courant number of 0.5 and a maximum time step of 0.025~s. Wall temperatures use a zero-gradient condition. Rack intake and exhaust patches exchange equal mass flow of 0.288~kg/s per rack. A rack exhaust receives the mapped intake temperature plus the rise due to the specified electrical heat load.
+OpenFOAM v2312 runs a transient buoyant compressible-flow solution with \emph{buoyantPimpleFoam} \cite{openfoamSolver}. The configuration uses standard $k$--$\epsilon$ turbulence \cite{launder1974}, with pressure correction based on a PIMPLE loop that includes PISO-style corrections \cite{issa1986}. It uses 5\% inlet turbulence intensity, a 0.05~m inlet length scale, and an adjustable time step with a target maximum Courant number of 0.5 and a maximum time step of 0.025~s. Wall temperatures use a zero-gradient condition. Rack intake and exhaust patches exchange equal mass flow of 0.288~kg/s per rack. A rack exhaust receives the mapped intake temperature plus the rise due to the specified electrical heat load.
 
 Each CRAC removes and supplies 2.304~kg/s of air. The active boundary maps return temperature back to the plenum supply with up to 12~kW of heat removal and a minimum supply temperature of $18\,^{\circ}\mathrm{C}$. An outage sets removal to zero for one coil while keeping its flow boundary unchanged. The experiment therefore represents loss of cooling with fans operating, not fan shutdown. The tile resistance, room enclosure, and prescribed flow rates are modeling assumptions shared across placements rather than parameters fitted to physical measurements.
 
@@ -263,7 +263,7 @@ Fig.~\ref{fig:gaps}(a) shows when the interrupted trajectory diverges. A positiv
 \section{Discussion}
 Several differences can explain a ranking reversal. The 2D model assigns each rack to a single nearest cooling loop, whereas the CFD model allows return air and recirculation to depend on the 3D flow field. The models also treat plenum supply, vertical temperature variation, and physical obstructions differently. A high-load exhaust may therefore affect different rack inlets even with identical electrical power and nominal cooling capacity.
 
-The screening model can flag candidates and limiting scenarios for further study, but in this benchmark it did not recover the nominal CFD choice or consistently locate the hottest inlet. The mechanisms identified above are hypotheses: the comparison changes several model assumptions at once. The repeated CFD ordering under CRAC-3 is evidence about the tested configurations. The magnitude of the lead varies with numerical settings and restart history, and these runs establish neither convergence nor an uncertainty bound for the difference \cite{nasaVerification}. They do not establish a numerically resolved preference between B05 and D02.
+The screening model can flag candidates and limiting scenarios for further study, but in this benchmark it did not recover the nominal CFD choice or consistently locate the hottest inlet. The mechanisms identified above are hypotheses: the comparison changes several model assumptions at once. The repeated CFD ordering under CRAC-3 is evidence about the tested configurations. The magnitude of the lead varies with numerical settings and restart history. In the terminology of CFD verification and validation, these runs check sensitivity but do not establish convergence or compare predictions with measurements \cite{nasaVerification,oberkampf2002}. In particular, the two mesh levels and different warm-up histories do not support a grid-convergence-index estimate for the signed peak difference \cite{roache1994,celik2008}. The results do not establish a numerically resolved preference between B05 and D02.
 
 Without physical measurements, this is a cross-model comparison, not physical validation. The particular gap may depend on assumed fan flows, tile resistance, and other boundary conditions. A claim covering all single-coil outages requires CRAC-2 and CRAC-4, and estimating how often the shortlist misses a better slot requires CFD runs for additional placements.
 
@@ -282,11 +282,43 @@ The geometry and probe manifests, matched temperature traces, comparison outputs
 % in the acknowledgments before submission. Add confirmed author biographies.
 
 \begin{thebibliography}{00}
+\bibitem{airreview}
+W. Chu and C.-C. Wang, ``A review on airflow management in data centers,''
+\emph{Applied Energy}, 2019, doi: 10.1016/j.apenergy.2019.02.041.
+
+\bibitem{coolreview}
+S. Xu, H. Zhang, and Z. Wang, ``Thermal management and energy consumption in air, liquid, and free cooling systems for data centers: A review,''
+\emph{Energies}, 2023, doi: 10.3390/en16031279.
+
 \bibitem{banerjee2011}
 A. Banerjee, T. Mukherjee, G. Varsamopoulos, and S. K. S. Gupta,
 ``Integrating cooling awareness with thermal aware workload placement for HPC data centers,''
 \emph{Sustainable Computing: Informatics and Systems}, vol. 1, no. 2,
 pp. 134--150, 2011, doi: 10.1016/j.suscom.2011.02.003.
+
+\bibitem{jamal2022}
+M. H. Jamal \emph{et al.}, ``Hotspot-aware workload scheduling and server placement for heterogeneous cloud data centers,''
+\emph{Energies}, 2022, doi: 10.3390/en15072541.
+
+\bibitem{jobscheduling}
+T. Van Damme, C. De Persis, and P. Tesi, ``Optimized thermal-aware job scheduling and control of data centers,''
+\emph{IEEE Trans. Control Syst. Technol.}, 2019, doi: 10.1109/TCST.2017.2783366.
+
+\bibitem{exergy}
+R. Gupta \emph{et al.}, ``Energy, exergy and computing efficiency based data center workload and cooling management,''
+\emph{Applied Energy}, 2021, doi: 10.1016/j.apenergy.2021.117050.
+
+\bibitem{failureplacement}
+J. Li \emph{et al.}, ``Towards thermal-aware workload distribution in cloud data centers based on failure models,''
+\emph{IEEE Trans. Comput.}, 2023, doi: 10.1109/TC.2022.3158476.
+
+\bibitem{baxi2026}
+S. Baxi \emph{et al.}, ``Online rack placement in large-scale data centers: Online sampling optimization and deployment,''
+\emph{Operations Research}, 2026, doi: 10.1287/opre.2025.1992.
+
+\bibitem{tapas2025}
+J. Stojkovic \emph{et al.}, ``TAPAS: Thermal- and power-aware scheduling for LLM inference in cloud platforms,''
+in \emph{Proc. ACM ASPLOS}, 2025, doi: 10.1145/3676641.3716025.
 
 \bibitem{schmidt2002}
 R. Schmidt and E. Cruz,
@@ -303,6 +335,30 @@ H. S. Erden, H. E. Khalifa, and R. R. Schmidt,
 ``A hybrid lumped capacitance-CFD model for the simulation of data center transients,''
 \emph{HVAC\&R Research}, 2014, doi: 10.1080/10789669.2014.930280.
 
+\bibitem{erden2015}
+H. S. Erden and H. E. Khalifa, ``Parameter estimation for lumped capacitance modeling of CRAH units during chilled water interruption,''
+in \emph{Proc. ASME InterPACK}, 2015, doi: 10.1115/IPACK2015-48430.
+
+\bibitem{alkh2013}
+S. A. Alkharabsheh \emph{et al.}, ``A numerical steady state and dynamic study in a data center using calibrated fan curves for CRACs and servers,''
+in \emph{Proc. ASME InterPACK}, 2013, doi: 10.1115/IPACK2013-73217.
+
+\bibitem{tradat2018}
+M. I. Tradat \emph{et al.}, ``Experimental analysis of chiller cooling failure in a small size data center environment using wireless instrumentation,''
+in \emph{Proc. ASME InterPACK}, 2018, doi: 10.1115/IPACK2018-8334.
+
+\bibitem{alissa2016}
+H. A. Alissa \emph{et al.}, ``Chip to chiller experimental cooling failure analysis of data centers: The interaction between IT and facility,''
+\emph{IEEE Trans. Compon. Packag. Manuf. Technol.}, 2016, doi: 10.1109/TCPMT.2016.2599025.
+
+\bibitem{fault2019}
+J. Cho, B. Park, and Y. Jeong, ``Thermal performance evaluation of a data center cooling system under fault conditions,''
+\emph{Energies}, 2019, doi: 10.3390/en12152996.
+
+\bibitem{perimeter2015}
+H. A. Alissa \emph{et al.}, ``Steady state and transient comparison of perimeter and row-based cooling employing controlled cooling curves,''
+in \emph{Proc. ASME InterPACK}, 2015, doi: 10.1115/IPACK2015-48237.
+
 \bibitem{athavale2018}
 J. D. Athavale, Y. K. Joshi, and M. Yoda,
 ``Experimentally validated computational fluid dynamics model for data center with active tiles,''
@@ -318,6 +374,50 @@ X. Han, W. Tian, J. VanGilder, W. Zuo, and C. Faulkner,
 \emph{Energy and Buildings}, vol. 230, Art. no. 110599, 2021,
 doi: 10.1016/j.enbuild.2020.110599.
 
+\bibitem{moaz2020}
+H. Moazamigoodarzi \emph{et al.}, ``Modeling temperature distribution and power consumption in IT server enclosures with row-based cooling architectures,''
+\emph{Applied Energy}, 2020, doi: 10.1016/j.apenergy.2019.114355.
+
+\bibitem{coolemall}
+L. F. Cupertino \emph{et al.}, ``Energy-efficient, thermal-aware modeling and simulation of data centers: The CoolEmAll approach and evaluation results,''
+\emph{Ad Hoc Networks}, 2015, doi: 10.1016/j.adhoc.2014.11.002.
+
+\bibitem{twins2023}
+R. Wang \emph{et al.}, ``Toward data center digital twins via knowledge-based model calibration and reduction,''
+\emph{ACM Trans. Model. Comput. Simul.}, 2023, doi: 10.1145/3604283.
+
+\bibitem{ddpm}
+R. Lloyd and M. Rebow, ``Data driven prediction model (DDPM) for server inlet temperature prediction in raised-floor data centers,''
+in \emph{Proc. IEEE ITherm}, 2018, doi: 10.1109/ITHERM.2018.8419650.
+
+\bibitem{sarkar2026}
+S. Sarkar \emph{et al.}, ``Fast 3D surrogate modeling for data center thermal management,''
+in \emph{Proc. AAAI Conf. Artif. Intell.}, 2026, doi: 10.1609/aaai.v40i46.41268.
+
+\bibitem{li2026}
+Y. Li \emph{et al.}, ``AI-driven thermal-aware data center capacity planning,''
+arXiv:2610.02442, 2026, doi: 10.48550/arXiv.2610.02442.
+
+\bibitem{containment}
+E. Wibron, A.-L. Ljung, and T. S. Lundstr\"om, ``Comparing performance metrics of partial aisle containments in hard floor and raised floor data centers using CFD,''
+\emph{Energies}, 2019, doi: 10.3390/en12081473.
+
+\bibitem{floorheight}
+M. Zhang \emph{et al.}, ``Effect of raised floor height on different arrangement of under-floor air distribution performance in data center,''
+\emph{Procedia Engineering}, 2017, doi: 10.1016/j.proeng.2017.10.425.
+
+\bibitem{tileflow}
+V. K. Arghode \emph{et al.}, ``Measurement of air flow rate through perforated floor tiles in a raised floor data center,''
+\emph{J. Electron. Packag.}, 2017, doi: 10.1115/1.4035596.
+
+\bibitem{modularair}
+J. Zhao, J. Wu, and M. Li, ``Experimental and numerical investigation of airflow organization in modular data centres utilizing floor grid air supply,''
+\emph{Buildings}, 2024, doi: 10.3390/buildings14092750.
+
+\bibitem{airdoe}
+N. Futawatari \emph{et al.}, ``Improving prediction accuracy concerning the thermal environment of a data center by using design of experiments,''
+\emph{Energies}, 2020, doi: 10.3390/en13184595.
+
 \bibitem{openfoamPorosity}
 OpenCFD Ltd., ``Explicit porosity,'' \emph{OpenFOAM v2312 Documentation}.
 [Online]. Available: \url{https://doc.openfoam.com/2312/tools/processing/numerics/fvoptions/sources/rtm/explicitPorosity/}
@@ -326,9 +426,30 @@ OpenCFD Ltd., ``Explicit porosity,'' \emph{OpenFOAM v2312 Documentation}.
 OpenCFD Ltd., ``buoyantPimpleFoam.C file reference,'' \emph{OpenFOAM v2312 API Reference}.
 [Online]. Available: \url{https://api.openfoam.com/2312/buoyantPimpleFoam_8C.html}
 
+\bibitem{launder1974}
+B. E. Launder and D. B. Spalding, ``The numerical computation of turbulent flows,''
+\emph{Comput. Methods Appl. Mech. Eng.}, 1974, doi: 10.1016/0045-7825(74)90029-2.
+
+\bibitem{issa1986}
+R. I. Issa, ``Solution of the implicitly discretised fluid flow equations by operator-splitting,''
+\emph{J. Comput. Phys.}, 1986, doi: 10.1016/0021-9991(86)90099-9.
+
 \bibitem{nasaVerification}
 NASA Glenn Research Center, ``Verification assessment,'' \emph{NPARC Alliance CFD Verification and Validation Tutorial}.
 [Online]. Available: \url{https://www.grc.nasa.gov/www/wind/valid/tutorial/verassess.html}
+
+\bibitem{oberkampf2002}
+W. L. Oberkampf and T. G. Trucano, ``Verification and validation in computational fluid dynamics,''
+\emph{Prog. Aerosp. Sci.}, 2002, doi: 10.1016/S0376-0421(02)00005-2.
+
+\bibitem{roache1994}
+P. J. Roache, ``Perspective: A method for uniform reporting of grid refinement studies,''
+\emph{J. Fluids Eng.}, 1994, doi: 10.1115/1.2910291.
+
+\bibitem{celik2008}
+I. B. Celik, U. Ghia, P. J. Roache, C. J. Freitas, H. Coleman, and P. E. Raad,
+``Procedure for estimation and reporting of uncertainty due to discretization in CFD applications,''
+\emph{J. Fluids Eng.}, 2008, doi: 10.1115/1.2960953.
 \end{thebibliography}
 
 \EOD
