@@ -195,17 +195,35 @@ Despite the ranking disagreement, both models identify CRAC-1 as the limiting te
 
 Fig.~\ref{fig:ranking} separates the placement ordering from the absolute temperature scale. In particular, B05 moves from last in the 2D worst-case ranking to first in nominal CFD. D02 still improves on C01 in both, so a screening recommendation can move in the right direction relative to a baseline while missing the best nominal CFD result among the same candidates.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=.90\columnwidth]{inlet-peaks-crac3.png}
-\caption{Maximum across the 32 inlet probes at each sampled second under the CRAC-3 coil outage. CFD panels share a vertical scale. The interrupted runs resumed at 18~s (B05) and 168~s (D02). The maximizing rack may change over time.}
-\label{fig:crac3}
-\end{figure}
+\includegraphics[width=\textwidth]{scenario-transients.pdf}
+\caption{Evolution of the maximum across the 32 inlet probes for all nine nominal cases. Rows compare the 2D model and nominal CFD; columns separate the cooling conditions. Panels within each row share a temperature axis. The two rows use different vertical scales.}
+\label{fig:transients}
+\end{figure*}
+
+The time histories in Fig.~\ref{fig:transients} show why the measurement window matters. Under full cooling, nominal CFD reaches its episode peak at 55~s for D02 and 139~s for C01; using only the final sample would miss those peaks. Under both outages, the largest sampled temperatures occur at the end of the 180~s window. The plots compare samplewise maxima; the maximizing inlet can change over time.
 
 \subsection{Temperature and Hotspot Agreement}
-In the full-cooling cases, per-case bias ranges from $-1.68$ to $-1.56\,^{\circ}\mathrm{C}$; in the outage cases it ranges from $+0.55$ to $+1.48\,^{\circ}\mathrm{C}$. Mean absolute differences are $1.56$--$1.68\,^{\circ}\mathrm{C}$ under full cooling and $2.23$--$2.80\,^{\circ}\mathrm{C}$ under outages. The peak rack matches in two of nine cases, both at A02 under CRAC-1. Under CRAC-3, the 2D model places the peak at A08 for every placement, while nominal CFD places it at C07. Fig.~\ref{fig:crac3} shows how the room-wide inlet maxima evolve for the two competing placements under CRAC-3.
+In the full-cooling cases, per-case bias ranges from $-1.68$ to $-1.56\,^{\circ}\mathrm{C}$; in the outage cases it ranges from $+0.55$ to $+1.48\,^{\circ}\mathrm{C}$. Mean absolute differences are $1.56$--$1.68\,^{\circ}\mathrm{C}$ under full cooling and $2.23$--$2.80\,^{\circ}\mathrm{C}$ under outages. The direction of the mean bias reverses between full cooling and the outages, so a pooled error could conceal the change between operating conditions.
 
-Both outage cases produce larger mean absolute differences than full cooling for each placement. The direction of the mean bias reverses between full cooling and the two outages, so a pooled error can conceal a change in behavior across operating conditions. Although both models identify CRAC-3 as limiting for B05 and D02, their peaks occur in different aisles (Fig.~\ref{fig:hall}). Agreement on the failure case therefore does not show that the two models resolve the same spatial hotspot.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{agreement-ecdf.pdf}
+\caption{Empirical cumulative distributions of the absolute 2D--CFD difference at matched inlets and times. Each curve contains 5,792 samples for one placement and condition. Curves describe the observed samples; the spatial and temporal samples are not treated as independent replicates.}
+\label{fig:agreement}
+\end{figure*}
+
+Fig.~\ref{fig:agreement} shows where averages conceal larger discrepancies. The 90th percentile of absolute difference ranges from $2.16$ to $2.41\,^{\circ}\mathrm{C}$ across placements under full cooling, from $6.13$ to $7.93\,^{\circ}\mathrm{C}$ under CRAC-1, and from $5.14$ to $6.44\,^{\circ}\mathrm{C}$ under CRAC-3. Thus, under the tested outages, a substantial upper tail remains even for placements with similar mean absolute differences. These are descriptive cross-model discrepancies rather than errors against a measured reference.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.92\textwidth]{outage-hotspots.pdf}
+\caption{Rack inlet temperatures at 180~s under CRAC-3 for the two competing placements. The four panels share one color scale; each outlined cell is the highest sampled inlet in its panel. Cells are indexed by rack slot and show measured locations in the model, not an interpolated room temperature field.}
+\label{fig:hotspots}
+\end{figure*}
+
+The episode peak rack matches in two of nine cases, both at A02 under CRAC-1. Under CRAC-3, the 2D model puts the peak at A08 for every placement, while nominal CFD puts it at C07. Fig.~\ref{fig:hotspots} shows the complete inlet pattern behind that comparison: the highlighted cell is in row A in both 2D panels but in row C in both CFD panels. The common scale makes both the relocation and the difference in peak temperatures visible. Agreement on the limiting outage therefore does not imply agreement on where to place a sensor or investigate a hotspot.
 
 \subsection{Time-Step, Restart, and Mesh Checks}
 We repeated B05 and D02 under CRAC-3 with the original 37,862-cell mesh, the same 900~s starting fields, and the same Courant target of 0.5, setting the initial step and its cap to 0.004~s (nominal median: about 0.00862~s). After observing jumps in the interrupted runs, we repeated both episodes without mid-episode restarts. We also tested the pair on a 69,188-cell mesh at the same 0.004~s step, branching from a separate common 900~s warm-up on that mesh. The finer-mesh warm-up resumed at 664~s; neither finer-mesh outage episode was interrupted. All reruns retained 5,792 inlet samples per episode. These checks compare only the deciding pair under CRAC-3.
@@ -227,16 +245,16 @@ Nominal & 25.803 & 25.997 & $+0.194$ \\
 \par\smallskip{\footnotesize Gap is D02 minus B05, calculated before rounding.}
 \end{table}
 
-Across the first post-restart sample, the room-wide maximum falls by $0.226\,^{\circ}\mathrm{C}$ for B05 (18--19~s) and rises by $0.536\,^{\circ}\mathrm{C}$ for D02 (168--169~s), both at C08 (Fig.~\ref{fig:crac3}). Without mid-episode restarts, the gap at the same step and mesh falls from $0.641$ to $0.060\,^{\circ}\mathrm{C}$ (Table~\ref{tab:dt}). The finer mesh gives a $0.023\,^{\circ}\mathrm{C}$ gap; the warm-up restart prevents attributing that further change to mesh resolution alone. B05 has the lower observed peak in every CFD configuration tested. Both placements peak at 180~s, at C07 in the nominal runs and at C08 in all 0.004~s runs.
+Across the first post-restart sample, the room-wide maximum falls by $0.226\,^{\circ}\mathrm{C}$ for B05 (18--19~s) and rises by $0.536\,^{\circ}\mathrm{C}$ for D02 (168--169~s), both at C08. Without mid-episode restarts, the gap at the same step and mesh falls from $0.641$ to $0.060\,^{\circ}\mathrm{C}$ (Table~\ref{tab:dt}). The finer mesh gives a $0.023\,^{\circ}\mathrm{C}$ gap; the warm-up restart prevents attributing that further change to mesh resolution alone. B05 has the lower observed peak in every CFD configuration tested. Both placements peak at 180~s, at C07 in the nominal runs and at C08 in all 0.004~s runs.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{paired-gaps.pdf}
-\caption{Signed peak difference under CRAC-3. All rows below nominal use a 0.004~s step; only the finer-mesh row uses 69,188 cells. Each point is one paired calculation rather than an uncertainty estimate.}
+\includegraphics[width=\textwidth]{paired-gaps.pdf}
+\caption{Signed differences under CRAC-3. (a) Subtract B05's room-wide maximum at each second from D02's maximum at that same second. Dotted vertical lines mark checkpoints in the interrupted pair only. (b) Subtract the two episode peaks. All configurations except nominal use a 0.004~s step; only the finer-mesh pair uses 69,188 cells. Each point is a paired calculation, not an uncertainty estimate.}
 \label{fig:gaps}
-\end{figure}
+\end{figure*}
 
-Fig.~\ref{fig:gaps} emphasizes the difference between the stable sign and the variable magnitude. The two original-mesh comparisons with the same step differ by $0.581\,^{\circ}\mathrm{C}$ depending on the restart history, which is larger than the nominal B05 lead. The finer-mesh point is closer to the uninterrupted original-mesh point than to the interrupted result. This is descriptive evidence from the tested runs, not a bound on the error or evidence for a universal restart correction.
+Fig.~\ref{fig:gaps}(a) shows when the interrupted trajectory diverges. A positive end-of-episode gap does not imply that B05 was cooler at every second. Fig.~\ref{fig:gaps}(b) compares the placement objective, which only uses the two episode peaks. The original-mesh comparisons at the same step differ by $0.581\,^{\circ}\mathrm{C}$ between the restart histories, more than the nominal B05 lead. The finer-mesh result is closer to the uninterrupted original-mesh result than to the interrupted one. This does not bound the numerical error or establish a general restart correction.
 
 \section{Discussion}
 Several differences can explain a ranking reversal. The 2D model assigns each rack to a single nearest cooling loop, whereas the CFD model allows return air and recirculation to depend on the 3D flow field. The models also treat plenum supply, vertical temperature variation, and physical obstructions differently. A high-load exhaust may therefore affect different rack inlets even with identical electrical power and nominal cooling capacity.
@@ -246,7 +264,7 @@ The screening model can flag candidates and limiting scenarios for further study
 Without physical measurements, this is a cross-model comparison, not physical validation. The particular gap may depend on assumed fan flows, tile resistance, and other boundary conditions. A claim covering all single-coil outages requires CRAC-2 and CRAC-4, and estimating how often the shortlist misses a better slot requires CFD runs for additional placements.
 
 \section{Reproducibility}
-The repository separates the frozen inputs, the generated OpenFOAM cases, and the archived comparison data. The rack and equipment CSV manifests define the geometry and measurement coordinates; the case manifest specifies the three placements, loads, coil states, warm-up, and episode duration. The nominal 2D and OpenFOAM traces reproduce Table~\ref{tab:peaks} and Fig.~\ref{fig:ranking}; the three paired sensitivity archives supply Table~\ref{tab:dt} and Figs.~\ref{fig:crac3} and \ref{fig:gaps}, together with the nominal traces.
+The repository separates the frozen inputs, the generated OpenFOAM cases, and the archived comparison data. The rack and equipment CSV manifests define the geometry and sampling coordinates; the case manifest specifies the placements, loads, coil states, warm-up, and episode duration. The nominal traces support Table~\ref{tab:peaks} and Figs.~\ref{fig:ranking}--\ref{fig:hotspots}. The three paired sensitivity archives, together with the nominal traces, support Table~\ref{tab:dt} and Fig.~\ref{fig:gaps}. The plotting script regenerates the time histories, cumulative distributions, rack-inlet maps, and sensitivity plots.
 
 To reproduce the nominal comparison, run the repository's trace comparison tool on the archived 2D and OpenFOAM CSVs. It forms a common key set, checks completeness, and computes each model's peak before aggregating across scenarios. To regenerate the CFD inputs, the validation guide documents the geometry generator, shared warm-up, and case-preparation tools, together with the pinned OpenFOAM container and four-rank runs. The per-case probe tables retain full sample times and rack IDs so that the maximum can be recomputed without the intermediate velocity and pressure fields. The plotted room-wide maximum at a time step is a statistic of the 32 probes, not the maximum of the full CFD domain.
 
