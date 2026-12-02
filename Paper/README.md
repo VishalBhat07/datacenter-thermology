@@ -11,4 +11,4 @@ To compile the draft, place `access.tex` and its figure PDFs beside the style an
 ## Resume here
 
 1. Obtain the full text of [Zhang et al. (2015)](https://doi.org/10.1109/SEMI-THERM.2015.7100152) and check whether it compares rack placements across cooling failures.
-2. Confirm the author order and biographies, add the designated corresponding author and email, and verify acknowledgments and required disclosures with the coauthors before sign-off. Keep the claim limited to the tested placements and scenarios. The simulations do not establish spatial or temporal convergence.
+2. Confirm the author order and biographies, and verify acknowledgments and required disclosures with the coauthors before sign-off. Keep the claim limited to the tested placements and scenarios. The simulations do not establish spatial or temporal convergence.
